@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Notebook Bingo — 5×5 College Multiplayer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="notebook-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="btn-brand-home" class="brand" type="button" title="Go to Home">
+        <span class="brand-badge">5×5</span>
+        <span class="brand-text">Notebook Bingo</span>
+      </button>
+      <div class="topbar-actions">
+        <span id="conn-pill" class="conn-pill hidden">Connected</span>
+        <button id="btn-howto" class="btn btn-ghost btn-sm" type="button">How to Play</button>
+        <button id="btn-sound" class="btn btn-ghost btn-sm" type="button" aria-pressed="true">Sound: On</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="view">
+      <div class="hero-card notebook-sheet">
+        <div class="hero-tag">Classic 1–25 Paper Bingo</div>
+        <h1>Play Notebook Bingo with Friends in College</h1>
+        <p class="hero-sub">
+          Just like drawing a 5×5 box in your notebook with numbers 1 to 25 — take turns calling numbers,
+          cross them out on everyone’s board, and complete 5 lines (<strong>B-I-N-G-O</strong>) to win!
+        </p>
+      </div>
+
+      <div id="qr-invite-banner" class="invite-banner hidden">
+        <strong>Room Invite Detected!</strong> Enter your name below and tap <strong>Join Room</strong>.
+      </div>
+
+      <div class="home-grid">
+        <!-- Wi-Fi / Hotspot Multiplayer Card -->
+        <div class="card notebook-sheet">
+          <div class="card-header">
+            <h2>Play with Friends (Phones / Laptops)</h2>
+            <p class="muted">Connect everyone to the same Hotspot or Wi-Fi</p>
+          </div>
+
+          <div class="tab-bar" role="tablist">
+            <button id="tab-create" class="tab-btn active" type="button" role="tab" aria-selected="true">
+              Create Room
+            </button>
+            <button id="tab-join" class="tab-btn" type="button" role="tab" aria-selected="false">
+              Join Room
+            </button>
+          </div>
+
+          <form id="form-create-room" class="form-stack">
+            <label class="field">
+              <span>Your Name</span>
+              <input id="input-create-name" type="text" maxlength="20" placeholder="e.g., Rahul" required />
+            </label>
+
+            <div class="settings-box">
+              <div class="settings-row">
+                <label for="select-create-timer">Turn Timer</label>
+                <select id="select-create-timer">
+                  <option value="0" selected>Off (Relaxed)</option>
+                  <option value="15">15 seconds</option>
+                  <option value="30">30 seconds</option>
+                  <option value="45">45 seconds</option>
+                </select>
+              </div>
+              <div class="settings-row">
+                <label for="select-create-tie">If 2 people hit BINGO together</label>
+                <select id="select-create-tie">
+                  <option value="shared" selected>Shared Win (Both Win)</option>
+                  <option value="caller">Turn Caller Wins Tie</option>
+                </select>
+              </div>
+              <label class="checkbox-row">
+                <input id="check-create-progress" type="checkbox" checked />
+                <span>Show everyone’s B-I-N-G-O letters live</span>
+              </label>
+            </div>
+
+            <button class="btn btn-primary btn-lg" type="submit">
+              Create Room &amp; Get QR Code
+            </button>
+          </form>
+
+          <form id="form-join-room" class="form-stack hidden">
+            <label class="field">
+              <span>Your Name</span>
+              <input id="input-join-name" type="text" maxlength="20" placeholder="e.g., Priya" required />
+            </label>
+            <label class="field">
+              <span>4-Letter Room Code</span>
+              <input
+                id="input-join-code"
+                type="text"
+                maxlength="4"
+                placeholder="e.g., ABCD"
+                class="code-input"
+                autocomplete="off"
+                required
+              />
+            </label>
+            <button class="btn btn-primary btn-lg" type="submit">
+              Join Friends’ Room
+            </button>
+          </form>
+        </div>
+
+        <!-- Local / Offline Card -->
+        <div class="card notebook-sheet">
+          <div class="card-header">
+            <h2>Play on One Device (No Wi-Fi Needed)</h2>
+            <p class="muted">Play offline on a single phone or laptop</p>
+          </div>
+
+          <div class="local-mode-block">
+            <h3>Pass &amp; Play (2–6 Friends)</h3>
+            <p class="muted small">Take turns on one screen with a privacy shield between players.</p>
+            <div id="passplay-players-list" class="chip-inputs"></div>
+            <div class="inline-actions">
+              <button id="btn-add-passplay-player" class="btn btn-outline btn-sm" type="button">+ Add Friend</button>
+              <select id="select-passplay-tie" class="select-compact" aria-label="Pass and play tie rule">
+                <option value="shared">Tie: Shared Win</option>
+                <option value="caller">Tie: Caller Wins</option>
+              </select>
+            </div>
+            <button id="btn-start-passplay" class="btn btn-secondary btn-block" type="button">
+              Start Pass &amp; Play
+            </button>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="local-mode-block">
+            <h3>Solo Practice vs Computer Bots</h3>
+            <div class="bot-setup-row">
+              <input id="input-bot-name" type="text" maxlength="20" placeholder="Your Name" />
+              <select id="select-bot-count" aria-label="Number of bots">
+                <option value="1">1 Bot</option>
+                <option value="2" selected>2 Bots</option>
+                <option value="3">3 Bots</option>
+              </select>
+            </div>
+            <button id="btn-start-bots" class="btn btn-outline btn-block" type="button">
+              Play vs Bots Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: LOBBY & SETUP ==================== -->
+    <section id="view-lobby" class="view hidden">
+      <div class="lobby-header card notebook-sheet">
+        <div>
+          <span id="lobby-round-badge" class="pill-badge">Round 1</span>
+          <h2 id="lobby-title">Room <span id="lobby-room-code" class="room-code-text">----</span></h2>
+          <p id="lobby-subtitle" class="muted">Arrange your 5×5 numbers (1–25) while friends join.</p>
+        </div>
+        <div class="lobby-header-actions">
+          <button id="btn-copy-code" class="btn btn-outline btn-sm" type="button">Copy Code</button>
+          <button id="btn-leave-room" class="btn btn-danger-ghost btn-sm" type="button">Leave</button>
+        </div>
+      </div>
+
+      <div class="lobby-layout">
+        <!-- Left column: Invite + Players -->
+        <div class="lobby-sidebar">
+          <div id="invite-card" class="card notebook-sheet">
+            <h3>Invite Friends</h3>
+            <p class="muted small">
+              Connect friends to the <strong>same Hotspot or Wi-Fi</strong>, then scan this QR code:
+            </p>
+            <div class="qr-box">
+              <img id="qr-image" alt="QR Code to join room" />
+            </div>
+            <div id="network-select-wrap" class="network-picker hidden">
+              <label for="select-network-url" class="small muted">Switch network link if needed:</label>
+              <select id="select-network-url"></select>
+            </div>
+            <div class="share-link-row">
+              <input id="share-url-input" type="text" readonly aria-label="Room join link" />
+              <button id="btn-copy-link" class="btn btn-outline btn-sm" type="button">Copy Link</button>
+            </div>
+            <details class="troubleshoot-tip">
+              <summary>Friend’s phone can’t connect?</summary>
+              <ul>
+                <li>Make sure both devices are on the <strong>exact same Wi-Fi or Phone Hotspot</strong>.</li>
+                <li>On Windows, if a Firewall popup appeared, click <strong>Allow access</strong>.</li>
+                <li>Some college campus Wi-Fi networks block phone-to-laptop traffic — turn on a <strong>Phone Mobile Hotspot</strong> (data can even be off!) and connect everyone to it.</li>
+              </ul>
+            </details>
+          </div>
+
+          <div class="card notebook-sheet">
+            <div class="section-title-row">
+              <h3>Players (<span id="lobby-player-count">1</span>)</h3>
+              <button id="btn-add-bot" class="btn btn-outline btn-xs hidden" type="button">+ Add Bot</button>
+            </div>
+            <ul id="lobby-players-list" class="players-list"></ul>
+
+            <div id="host-settings-panel" class="settings-box hidden">
+              <div class="settings-row">
+                <label for="lobby-select-timer">Turn Timer</label>
+                <select id="lobby-select-timer">
+                  <option value="0">Off</option>
+                  <option value="15">15s</option>
+                  <option value="30">30s</option>
+                  <option value="45">45s</option>
+                </select>
+              </div>
+              <div class="settings-row">
+                <label for="lobby-select-tie">Tie Rule</label>
+                <select id="lobby-select-tie">
+                  <option value="shared">Shared Win</option>
+                  <option value="caller">Caller Wins Tie</option>
+                </select>
+              </div>
+              <label class="checkbox-row">
+                <input id="lobby-check-progress" type="checkbox" />
+                <span>Show others’ B-I-N-G-O progress</span>
+              </label>
+            </div>
+
+            <div class="lobby-cta">
+              <button id="btn-toggle-ready" class="btn btn-secondary btn-lg btn-block hidden" type="button">
+                Mark as Ready
+              </button>
+              <button id="btn-start-game" class="btn btn-primary btn-lg btn-block hidden" type="button">
+                Start Game
+              </button>
+              <p id="lobby-wait-note" class="muted small center-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Board Setup -->
+        <div class="card notebook-sheet board-setup-card">
+          <div class="section-title-row">
+            <div>
+              <h3>Your 5×5 Paper Sheet</h3>
+              <p id="setup-mode-hint" class="muted small">
+                Every number 1–25 appears once. Shuffle or customize your layout!
+              </p>
+            </div>
+          </div>
+
+          <div class="setup-toolbar">
+            <button id="btn-shuffle-board" class="btn btn-outline btn-sm" type="button">Shuffle Random</button>
+            <button id="btn-swap-mode" class="btn btn-outline btn-sm" type="button">Swap Tiles</button>
+            <button id="btn-custom-mode" class="btn btn-outline btn-sm" type="button">Write 1–25 Myself</button>
+          </div>
+
+          <div id="custom-fill-controls" class="custom-fill-bar hidden">
+            <span>Next number to write: <strong id="custom-next-num">1</strong> / 25</span>
+            <div class="inline-actions">
+              <button id="btn-custom-undo" class="btn btn-ghost btn-xs" type="button">Undo</button>
+              <button id="btn-custom-autofill" class="btn btn-outline btn-xs" type="button">Auto-Fill Rest</button>
+              <button id="btn-custom-cancel" class="btn btn-ghost btn-xs" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <div class="board-wrapper">
+            <div class="bingo-letters-bar" aria-hidden="true">
+              <div class="bingo-letter">B</div>
+              <div class="bingo-letter">I</div>
+              <div class="bingo-letter">N</div>
+              <div class="bingo-letter">G</div>
+              <div class="bingo-letter">O</div>
+            </div>
+            <div id="setup-grid" class="bingo-grid setup-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PRIVACY CURTAIN (PASS & PLAY) ==================== -->
+    <section id="view-privacy" class="view hidden">
+      <div class="card notebook-sheet privacy-card">
+        <div id="privacy-badge" class="pill-badge">Pass &amp; Play</div>
+        <h2 id="privacy-heading">Pass Device to Player 1</h2>
+        <p id="privacy-subtext" class="muted">Keep the screen hidden from other players before revealing.</p>
+        <div id="privacy-last-call" class="last-call-pill hidden"></div>
+        <button id="btn-privacy-reveal" class="btn btn-primary btn-lg" type="button">
+          Reveal My Board
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ACTIVE GAME ==================== -->
+    <section id="view-game" class="view hidden">
+      <div id="turn-banner" class="turn-banner">
+        <div class="turn-banner-main">
+          <span id="turn-status-text">Waiting...</span>
+          <span id="turn-timer-pill" class="timer-pill hidden">15s</span>
+        </div>
+        <div class="turn-banner-actions">
+          <button id="btn-skip-turn" class="btn btn-ghost btn-xs hidden" type="button">Skip Turn</button>
+          <button id="btn-game-leave" class="btn btn-ghost btn-xs" type="button">Leave</button>
+        </div>
+      </div>
+
+      <div class="game-layout">
+        <div class="card notebook-sheet game-board-card">
+          <div class="call-status-bar">
+            <div id="last-call-display" class="last-call-display">
+              First turn — pick any number from 1 to 25!
+            </div>
+            <div class="called-counter">
+              <span id="called-count-text">0 / 25</span> called
+            </div>
+          </div>
+
+          <div class="board-wrapper">
+            <div id="game-bingo-letters" class="bingo-letters-bar" aria-label="BINGO progress">
+              <div class="bingo-letter" data-idx="0">B</div>
+              <div class="bingo-letter" data-idx="1">I</div>
+              <div class="bingo-letter" data-idx="2">N</div>
+              <div class="bingo-letter" data-idx="3">G</div>
+              <div class="bingo-letter" data-idx="4">O</div>
+            </div>
+            <div class="board-stage">
+              <div id="game-grid" class="bingo-grid"></div>
+              <svg id="game-lines-svg" class="lines-overlay" aria-hidden="true"></svg>
+            </div>
+          </div>
+
+          <div id="passplay-turn-footer" class="passplay-footer hidden">
+            <button id="btn-passplay-next" class="btn btn-primary btn-block" type="button">
+              Pass Device to Next Player
+            </button>
+          </div>
+
+          <div class="history-box">
+            <div class="history-label">Called Numbers History:</div>
+            <div id="called-history-strip" class="history-strip">
+              <span class="muted small">None yet</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card notebook-sheet game-players-card">
+          <div class="section-title-row">
+            <h3>Players</h3>
+            <span id="game-mode-badge" class="pill-badge">Round 1</span>
+          </div>
+          <p id="line-progress-caption" class="muted small">Complete 5 lines (Row, Column, or Diagonal) to win!</p>
+          <ul id="game-players-list" class="players-list"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: FINISHED / WINNER ==================== -->
+    <section id="view-finished" class="view hidden">
+      <div class="card notebook-sheet winner-banner">
+        <div class="winner-crown">B-I-N-G-O!</div>
+        <h2 id="winner-headline">Winner!</h2>
+        <p id="winner-subtext" class="muted"></p>
+        <div class="winner-actions">
+          <button id="btn-play-again" class="btn btn-primary btn-lg hidden" type="button">
+            Play Next Round
+          </button>
+          <button id="btn-finished-home" class="btn btn-outline btn-lg" type="button">
+            Back to Home
+          </button>
+        </div>
+        <p id="winner-wait-host" class="muted small hidden">Waiting for the host to start the next round...</p>
+      </div>
+
+      <div class="card notebook-sheet">
+        <h3>Final Boards Comparison</h3>
+        <p class="muted small">See everyone’s 5×5 sheet and completed lines from this round.</p>
+        <div id="final-boards-grid" class="final-boards-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: HOW TO PLAY ==================== -->
+  <div id="modal-howto" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-card notebook-sheet">
+      <div class="modal-header">
+        <h2 id="howto-title">How to Play Notebook Bingo</h2>
+        <button id="btn-close-howto" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <div class="howto-steps">
+        <div class="howto-step">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Fill Your 5×5 Grid (1–25)</strong>
+            <p>Each player gets a 5×5 box with numbers 1 to 25 arranged randomly (or use <em>Write 1–25 Myself</em> before the round starts).</p>
+          </div>
+        </div>
+        <div class="howto-step">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Take Turns Calling Numbers</strong>
+            <p>On your turn, tap any uncrossed number on your sheet. That number is immediately crossed out on <strong>every player’s board</strong>!</p>
+          </div>
+        </div>
+        <div class="howto-step">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Strike Out 5 Lines to Spell B-I-N-G-O</strong>
+            <p>Each completed full line of 5 numbers (Horizontal, Vertical, or Diagonal) earns one letter: <strong>B → I → N → G → O</strong>. First player to reach <strong>5 lines</strong> wins!</p>
+          </div>
+        </div>
+        <div class="howto-step">
+          <span class="step-num">4</span>
+          <div>
+            <strong>Playing with College Friends?</strong>
+            <p>Connect everyone to the same phone Hotspot or Wi-Fi, tap <em>Create Room</em>, and have friends scan your QR code — or use <em>Pass &amp; Play</em> on a single phone!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/shared/game-engine.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

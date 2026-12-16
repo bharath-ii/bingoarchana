@@ -1,0 +1,17 @@
+{
+  "name": "notebook-bingo",
+  "version": "1.0.0",
+  "description": "Classic 5x5 college notebook Bingo multiplayer web app",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
